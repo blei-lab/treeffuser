@@ -99,8 +99,8 @@ def _make_training_data(
         )
 
     # TRAINING DATA
-    X_train = np.tile(X, (n_repeats, 1))
-    y_train = np.tile(y, (n_repeats, 1))
+    X_train = np.tile(X_train, (n_repeats, 1))
+    y_train = np.tile(y_train, (n_repeats, 1))
     t_train = np.random.uniform(0, 1, size=(y_train.shape[0], 1)) * (T - EPS) + EPS
     z_train = np.random.normal(size=y_train.shape)
 

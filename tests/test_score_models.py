@@ -6,6 +6,7 @@ import numpy as np
 from einops import repeat
 
 from treeffuser._score_models import LightGBMScoreModel
+from treeffuser._score_models import _make_training_data
 from treeffuser.sde.diffusion_sdes import VESDE
 
 from .utils import generate_bimodal_linear_regression_data
@@ -63,6 +64,23 @@ def test_linear_regression():
     # Check that the R^2 is close to 1
     r2 = r2_score(y.flatten(), y_pred.flatten())
     assert r2 > 0.95, f"R^2 is {r2}"
+
+
+def test_validation_rows_are_not_in_training_data():
+    n = 100
+    n_repeats = 3
+    X = np.arange(n, dtype=float).reshape(-1, 1)
+    y = np.random.default_rng(0).normal(size=(n, 1))
+    sde = VESDE(hyperparam_min=0.01, hyperparam_max=1.0)
+
+    train, val, train_target, val_target, _ = _make_training_data(
+        X, y, sde, n_repeats=n_repeats, eval_percent=0.1, seed=0
+    )
+
+    # The columns are [y_perturbed, x, t] and x identifies the row
+    assert len(train) == len(train_target) == 90 * n_repeats
+    assert len(val) == len(val_target) == 10
+    assert set(train[:, 1]).isdisjoint(val[:, 1])
 
 
 def test_can_be_deterministic():
